@@ -2,19 +2,25 @@ import { Suspense, useEffect } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useGameLibrary } from "./lib/stores/useGameLibrary";
 import { useAudio } from "./lib/stores/useAudio";
+import { useAchievements, GameStats } from "./lib/stores/useAchievements";
 import GameMenu from "./components/GameMenu";
 import SnakeGame from "./components/games/SnakeGame";
 import MathGame from "./components/games/MathGame";
 import MoneyGame from "./components/games/MoneyGame";
 import ComputerGame from "./components/games/ComputerGame";
+import MemoryGame from "./components/games/MemoryGame";
+import WordGame from "./components/games/WordGame";
+import ColorGame from "./components/games/ColorGame";
+import AchievementNotification from "./components/AchievementNotification";
 import "@fontsource/inter";
 
 const queryClient = new QueryClient();
 
 // Main App component
 function App() {
-  const { currentGame } = useGameLibrary();
+  const { currentGame, scores } = useGameLibrary();
   const { setBackgroundMusic, setHitSound, setSuccessSound } = useAudio();
+  const { checkAchievements } = useAchievements();
 
   // Initialize audio on app start
   useEffect(() => {
@@ -30,6 +36,31 @@ function App() {
     setSuccessSound(successSound);
   }, [setBackgroundMusic, setHitSound, setSuccessSound]);
 
+  // Check achievements when scores change
+  useEffect(() => {
+    const totalScore = Object.values(scores).reduce((sum, score) => sum + score, 0);
+    const highestScore = Math.max(...Object.values(scores));
+    const gamesPlayed = Object.values(scores).filter(score => score > 0).length;
+    
+    const stats: GameStats = {
+      totalGamesPlayed: gamesPlayed,
+      totalScore,
+      highestScore,
+      gamesCompleted: {
+        snake: scores.snake > 0 ? 1 : 0,
+        math: scores.math > 0 ? 1 : 0,
+        money: scores.money > 0 ? 1 : 0,
+        computer: scores.computer > 0 ? 1 : 0,
+        memory: scores.memory > 0 ? 1 : 0,
+        word: scores.word > 0 ? 1 : 0,
+        color: scores.color > 0 ? 1 : 0
+      },
+      scores
+    };
+    
+    checkAchievements(stats);
+  }, [scores, checkAchievements]);
+
   const renderCurrentGame = () => {
     switch (currentGame) {
       case "snake":
@@ -40,6 +71,12 @@ function App() {
         return <MoneyGame />;
       case "computer":
         return <ComputerGame />;
+      case "memory":
+        return <MemoryGame />;
+      case "word":
+        return <WordGame />;
+      case "color":
+        return <ColorGame />;
       default:
         return <GameMenu />;
     }
@@ -56,6 +93,7 @@ function App() {
           </div>
         }>
           {renderCurrentGame()}
+          <AchievementNotification />
         </Suspense>
       </div>
     </QueryClientProvider>

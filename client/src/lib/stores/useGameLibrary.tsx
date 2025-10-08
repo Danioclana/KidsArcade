@@ -1,13 +1,16 @@
 import { create } from "zustand";
 import { subscribeWithSelector } from "zustand/middleware";
 
-export type GameType = "snake" | "math" | "money" | "computer" | null;
+export type GameType = "snake" | "math" | "money" | "computer" | "memory" | "word" | "color" | null;
 
 interface GameScores {
   snake: number;
   math: number;
   money: number;
   computer: number;
+  memory: number;
+  word: number;
+  color: number;
 }
 
 interface GameLibraryState {
@@ -24,7 +27,10 @@ const defaultScores: GameScores = {
   snake: 0,
   math: 0,
   money: 0,
-  computer: 0
+  computer: 0,
+  memory: 0,
+  word: 0,
+  color: 0
 };
 
 // Load scores from localStorage
